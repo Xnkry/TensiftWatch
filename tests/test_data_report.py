@@ -155,3 +155,13 @@ class ReportTests(unittest.TestCase):
                      "change_percentage_points_per_day": -10}]
         self.assertEqual(report.build_report(rows)["fill_rate_changes"], expected)
         self.assertEqual(report.fill_rate_changes([]), [])
+
+    def test_earliest_preserves_missing_values_and_zero(self):
+        rows = [observation("2026-08-02"), observation("2026-08-01", reserve=""),
+                observation(dam="Other", reserve="0")]
+        result = report.build_report(rows)["earliest_by_dam"]
+        self.assertEqual(list(result), ["Dam", "Other"])
+        self.assertEqual(result["Dam"]["date"], "2026-08-01")
+        self.assertIsNone(result["Dam"]["reserve_mm3"])
+        self.assertEqual(result["Other"]["reserve_mm3"], 0)
+        self.assertEqual(report.earliest_by_dam([]), {})

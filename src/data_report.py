@@ -111,6 +111,19 @@ def latest_by_dam(rows):
             for dam, row in sorted(latest.items())}
 
 
+def earliest_by_dam(rows):
+    """Return each dam's first observed measurements without filling blanks."""
+    earliest = {}
+    for row in rows:
+        dam = row["dam"]
+        if dam not in earliest or row["date"] < earliest[dam]["date"]:
+            earliest[dam] = row
+    return {dam: {"date": row["date"],
+                  **{column: float(row[column]) if row[column] != "" else None
+                     for column in COLUMNS[2:]}}
+            for dam, row in sorted(earliest.items())}
+
+
 def reserve_changes(rows):
     """Compare consecutive available reserves using actual elapsed days."""
     groups = defaultdict(list)
@@ -188,6 +201,7 @@ def build_report(rows):
         "gap_intervals": gap_intervals(rows),
         "completeness_by_dam": completeness_by_dam(rows),
         "latest_by_dam": latest_by_dam(rows),
+        "earliest_by_dam": earliest_by_dam(rows),
         "reserve_changes": reserve_changes(rows),
         "fill_rate_changes": fill_rate_changes(rows),
         "capacity_changes": capacity_changes(rows),
