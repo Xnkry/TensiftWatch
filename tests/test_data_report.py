@@ -27,7 +27,7 @@ class ReportTests(unittest.TestCase):
     def test_stats_exclude_missing_and_include_zero(self):
         rows = [observation(reserve=""), observation(reserve="0"), observation(reserve="30")]
         self.assertEqual(report.measurement_stats(rows)["reserve_mm3"],
-                         {"count": 2, "min": 0, "max": 30, "mean": 15, "median": 15})
+                         {"count": 2, "min": 0, "max": 30, "mean": 15, "median": 15, "population_stddev": 15})
         self.assertIsNone(report.measurement_stats([])["fill_rate"]["mean"])
 
     def test_exceedances_preserve_observations(self):
@@ -143,7 +143,7 @@ class ReportTests(unittest.TestCase):
         rows = [observation(reserve="0"), observation(reserve="10"), observation(reserve=""),
                 observation(dam="Other", reserve="90")]
         result = report.measurements_by_dam(rows)
-        self.assertEqual(result["Dam"]["reserve_mm3"], {"count": 2, "min": 0, "max": 10, "mean": 5, "median": 5})
+        self.assertEqual(result["Dam"]["reserve_mm3"], {"count": 2, "min": 0, "max": 10, "mean": 5, "median": 5, "population_stddev": 5})
         self.assertEqual(result["Other"]["reserve_mm3"]["mean"], 90)
         self.assertEqual(report.measurements_by_dam([]), {})
 

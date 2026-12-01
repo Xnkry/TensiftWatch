@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from datetime import date
-from statistics import mean, median
+from statistics import mean, median, pstdev
 
 from .validate_data import COLUMNS, summarize, validate_csv
 
@@ -37,6 +37,7 @@ def measurement_stats(rows):
             "max": max(values) if values else None,
             "mean": mean(values) if values else None,
             "median": median(values) if values else None,
+            "population_stddev": pstdev(values) if values else None,
         }
     return result
 
