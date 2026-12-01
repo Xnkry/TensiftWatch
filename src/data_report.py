@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from datetime import date
-from statistics import mean
+from statistics import mean, median
 
 from .validate_data import COLUMNS, summarize, validate_csv
 
@@ -36,6 +36,7 @@ def measurement_stats(rows):
             "min": min(values) if values else None,
             "max": max(values) if values else None,
             "mean": mean(values) if values else None,
+            "median": median(values) if values else None,
         }
     return result
 
