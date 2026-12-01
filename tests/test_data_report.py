@@ -204,3 +204,44 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(report.main([str(path), "--start", "2026-08-02"]), 1)
             self.assertEqual(output.getvalue(), "")
             self.assertIn("reserve_mm3", errors.getvalue())
+
+    def test_distribution_statistics_cover_empty_singleton_and_skew(self):
+        for values, expected_median, expected_stddev in [
+            ([], None, None),
+            ([""], None, None),
+            (["7"], 7, 0),
+            (["7", "7"], 7, 0),
+            (["", "0", "0", "90"], 0, (1800 ** 0.5)),
+        ]:
+            with self.subTest(values=values):
+                stats = report.measurement_stats(
+                    [observation(reserve=value) for value in values])["reserve_mm3"]
+                self.assertEqual(stats["median"], expected_median)
+                if expected_stddev is None:
+                    self.assertIsNone(stats["population_stddev"])
+                else:
+                    self.assertAlmostEqual(stats["population_stddev"], expected_stddev)
+
+    def test_cli_distribution_statistics_respect_selection_and_grouping(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            path.write_text(",".join(report.COLUMNS) +
+                            "\n2026-07-31,Dam,100,99,99\n2026-08-01,Dam,100,0,0\n"
+                            "2026-08-02,Dam,100,10,10\n2026-09-01,Dam,100,50,50\n"
+                            "2026-08-01,Other,100,90,90\n")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(report.main(
+                    [str(path), "--dam", "Dam", "--start", "2026-08-01"]), 0)
+            result = json.loads(output.getvalue())
+            for stats in (result["annual_stats"][0]["measurements"],
+                          result["measurements_by_dam"]["Dam"]):
+                self.assertEqual(stats["reserve_mm3"]["median"], 10)
+                self.assertAlmostEqual(stats["reserve_mm3"]["population_stddev"],
+                                       (1400 / 3) ** 0.5)
+            august = result["monthly"][0]["measurements"]["reserve_mm3"]
+            self.assertEqual(august["median"], 5)
+            self.assertEqual(august["population_stddev"], 5)
+            september = result["monthly"][1]["measurements"]["reserve_mm3"]
+            self.assertEqual(september["median"], 50)
+            self.assertEqual(september["population_stddev"], 0)
