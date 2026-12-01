@@ -165,3 +165,42 @@ class ReportTests(unittest.TestCase):
         self.assertIsNone(result["Dam"]["reserve_mm3"])
         self.assertEqual(result["Other"]["reserve_mm3"], 0)
         self.assertEqual(report.earliest_by_dam([]), {})
+
+    def test_cli_selection_bounds_apply_to_observations_and_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            path.write_text(",".join(report.COLUMNS) +
+                            "\n2026-08-01,Dam,100,25,25\n2026-08-02,Dam,100,50,50\n"
+                            "2026-08-03,Dam,100,75,75\n2026-08-02,Other,100,10,10\n")
+            for bounds, expected_dates in [
+                (["--start", "2026-08-02"], ("2026-08-02", "2026-08-03")),
+                (["--end", "2026-08-02"], ("2026-08-01", "2026-08-02")),
+                (["--start", "2026-08-02", "--end", "2026-08-02"],
+                 ("2026-08-02", "2026-08-02")),
+            ]:
+                with self.subTest(bounds=bounds):
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        self.assertEqual(report.main([str(path), "--dam", "Dam", *bounds]), 0)
+                    result = json.loads(output.getvalue())
+                    self.assertEqual(list(result["earliest_by_dam"]), ["Dam"])
+                    self.assertEqual(result["earliest_by_dam"]["Dam"]["date"], expected_dates[0])
+                    self.assertEqual(result["latest_by_dam"]["Dam"]["date"], expected_dates[1])
+                    for key in ("reserve_changes", "fill_rate_changes"):
+                        if expected_dates[0] == expected_dates[1]:
+                            self.assertEqual(result[key], [])
+                        else:
+                            self.assertEqual(len(result[key]), 1)
+                            self.assertEqual(result[key][0]["start"], expected_dates[0])
+                            self.assertEqual(result[key][0]["end"], expected_dates[1])
+
+    def test_cli_validates_rows_outside_selected_period(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            path.write_text(",".join(report.COLUMNS) +
+                            "\n2026-08-01,Dam,100,-1,25\n2026-08-02,Dam,100,50,50\n")
+            output, errors = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                self.assertEqual(report.main([str(path), "--start", "2026-08-02"]), 1)
+            self.assertEqual(output.getvalue(), "")
+            self.assertIn("reserve_mm3", errors.getvalue())
