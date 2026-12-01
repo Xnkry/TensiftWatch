@@ -155,7 +155,7 @@ python -m src.data_report data/processed/tensift_cleaned.csv --dam "Lalla Takerk
 
 The report includes overall and per-dam coverage, missing-day counts,
 observations exceeding capacity or 100% fill, and monthly measurement counts,
-minimums, maximums, and means for each dam. Months include the year. Missing
+minimums, maximums, means, medians, and population standard deviations for each dam. Months include the year. Missing
 measurements are excluded from statistics; an entirely missing measurement has
 count zero and JSON `null` statistics. Recorded zero values remain included.
 
@@ -228,3 +228,22 @@ Missing fill rates are skipped, and comparisons use only available observations
 inside the selected period. A single available value produces no change entry.
 These rates describe changes in reported fill, which may also reflect capacity
 revisions; they do not measure water flow.
+
+### Measurement distributions
+
+Monthly, annual, and full-period measurement summaries include `median` and
+`population_stddev` alongside `count`, `min`, `max`, and `mean`. Each statistic
+uses available observations within its dam and selected period, excluding blank
+measurements and retaining zero. No available values produce JSON `null`;
+a single available value has that value as its median and standard deviation zero.
+
+The median is the middle sorted value, or the mean of the two middle values for
+an even count. Population standard deviation divides squared deviations by the
+number of available values, rather than the sample correction of count minus one.
+For reserves of 0 and 10 Mm³, the median and population standard deviation are
+both 5 Mm³. Fill-rate standard deviations are measured in percentage points.
+
+These statistics describe the recorded observations, with equal weight per
+observation. They do not estimate missing days, forecast uncertainty, or a
+capacity-weighted basin distribution. Annual and full-period statistics are
+computed from observations directly, rather than from monthly statistics.
