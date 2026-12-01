@@ -197,8 +197,10 @@ All report sections describe only the selected observations.
 | --- | --- |
 | `gap_intervals` | Inclusive start and end dates and day counts for missing intervals within each dam's observed coverage |
 | `completeness_by_dam` | Present and missing measurement counts, plus percentage present among observed rows |
+| `earliest_by_dam` | First observed date and numeric measurements per dam in the selected period; missing measurements remain `null` |
 | `latest_by_dam` | Latest observed date and numeric measurements per dam; missing measurements remain `null` |
 | `reserve_changes` | Change in Mm³ and average change in Mm³/day between consecutive available reserve measurements |
+| `fill_rate_changes` | Change in percentage points and percentage points/day between consecutive available fill-rate measurements |
 | `capacity_changes` | Previous and current reported capacities when consecutive available values differ |
 | `annual_stats` | Measurement counts, extrema, and means per dam and calendar year |
 | `measurements_by_dam` | Measurement statistics over the entire selected period for each dam |
@@ -215,3 +217,14 @@ flags and may reflect source revisions. Both change sections compare only
 observations inside the selected period and never borrow a preceding record
 from outside it. Annual and full-period means weight each available observation
 equally, including zero, rather than averaging monthly means.
+
+Earliest observations follow the same missing-value rules as latest observations:
+they describe the first recorded row in the selected period and do not fill blank
+measurements from later rows. The earliest dates may differ between dams.
+
+Fill-rate changes use percentage points, not relative percentage changes. A fall
+from 40% to 30% over two days is -10 percentage points, or -5 percentage points/day.
+Missing fill rates are skipped, and comparisons use only available observations
+inside the selected period. A single available value produces no change entry.
+These rates describe changes in reported fill, which may also reflect capacity
+revisions; they do not measure water flow.
