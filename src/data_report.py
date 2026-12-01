@@ -128,6 +128,25 @@ def reserve_changes(rows):
     return result
 
 
+def fill_rate_changes(rows):
+    """Compare available fill rates in percentage points over elapsed days."""
+    previous = {}
+    result = []
+    for row in sorted(rows, key=lambda row: (row["dam"], row["date"])):
+        if row["fill_rate"] == "":
+            continue
+        dam = row["dam"]
+        if dam in previous:
+            prior = previous[dam]
+            days = (date.fromisoformat(row["date"]) - date.fromisoformat(prior["date"])).days
+            change = float(row["fill_rate"]) - float(prior["fill_rate"])
+            result.append({"dam": dam, "start": prior["date"], "end": row["date"],
+                           "days": days, "change_percentage_points": change,
+                           "change_percentage_points_per_day": change / days})
+        previous[dam] = row
+    return result
+
+
 def capacity_changes(rows):
     """Flag changes between consecutive available capacity measurements."""
     previous = {}
@@ -170,6 +189,7 @@ def build_report(rows):
         "completeness_by_dam": completeness_by_dam(rows),
         "latest_by_dam": latest_by_dam(rows),
         "reserve_changes": reserve_changes(rows),
+        "fill_rate_changes": fill_rate_changes(rows),
         "capacity_changes": capacity_changes(rows),
         "annual_stats": annual_stats(rows),
         "measurements_by_dam": measurements_by_dam(rows),

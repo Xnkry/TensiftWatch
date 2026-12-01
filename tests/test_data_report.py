@@ -146,3 +146,12 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(result["Dam"]["reserve_mm3"], {"count": 2, "min": 0, "max": 10, "mean": 5})
         self.assertEqual(result["Other"]["reserve_mm3"]["mean"], 90)
         self.assertEqual(report.measurements_by_dam([]), {})
+
+    def test_fill_changes_use_points_and_skip_missing(self):
+        rows = [observation("2026-08-04", fill="0"), observation("2026-08-02", fill=""),
+                observation("2026-08-01", fill="30"), observation(dam="Other")]
+        expected = [{"dam": "Dam", "start": "2026-08-01", "end": "2026-08-04",
+                     "days": 3, "change_percentage_points": -30,
+                     "change_percentage_points_per_day": -10}]
+        self.assertEqual(report.build_report(rows)["fill_rate_changes"], expected)
+        self.assertEqual(report.fill_rate_changes([]), [])
