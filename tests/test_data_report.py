@@ -245,3 +245,25 @@ class ReportTests(unittest.TestCase):
             september = result["monthly"][1]["measurements"]["reserve_mm3"]
             self.assertEqual(september["median"], 50)
             self.assertEqual(september["population_stddev"], 0)
+
+
+class CalendarCoverageTests(unittest.TestCase):
+    def test_unsorted_dates_leap_day_and_separate_dams(self):
+        rows = [observation("2024-03-03"), observation("2024-02-28"),
+                observation("2024-03-01"), observation(dam="Other", reserve="")]
+        result = report.calendar_coverage_by_dam(rows)
+        self.assertEqual(result["Dam"], {
+            "expected_days": 5, "observed_days": 3, "missing_days": 2,
+            "percent_observed": 60, "longest_gap_days": 1})
+        self.assertEqual(result["Other"], {
+            "expected_days": 1, "observed_days": 1, "missing_days": 0,
+            "percent_observed": 100, "longest_gap_days": 0})
+        self.assertEqual(report.calendar_coverage_by_dam([]), {})
+
+    def test_longest_gap_is_not_total_missing_days(self):
+        rows = [observation("2026-08-01"), observation("2026-08-05"),
+                observation("2026-08-07")]
+        result = report.calendar_coverage_by_dam(rows)["Dam"]
+        self.assertEqual(result["missing_days"], 4)
+        self.assertEqual(result["longest_gap_days"], 3)
+        self.assertAlmostEqual(result["percent_observed"], 300 / 7)

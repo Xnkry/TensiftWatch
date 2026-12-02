@@ -26,6 +26,27 @@ def gaps_by_dam(rows):
     }
 
 
+def calendar_coverage_by_dam(rows):
+    """Measure observed dates within each dam's own inclusive date span."""
+    groups = defaultdict(set)
+    for row in rows:
+        groups[row["dam"]].add(date.fromisoformat(row["date"]))
+    result = {}
+    for dam, days in sorted(groups.items()):
+        ordered = sorted(days)
+        expected = (ordered[-1] - ordered[0]).days + 1
+        longest_gap = max(((current - previous).days - 1
+                           for previous, current in zip(ordered, ordered[1:])), default=0)
+        result[dam] = {
+            "expected_days": expected,
+            "observed_days": len(days),
+            "missing_days": expected - len(days),
+            "percent_observed": 100 * len(days) / expected,
+            "longest_gap_days": longest_gap,
+        }
+    return result
+
+
 def measurement_stats(rows):
     """Describe available measurements; missing values never become zero."""
     result = {}
