@@ -195,6 +195,7 @@ All report sections describe only the selected observations.
 
 | JSON key | Contents |
 | --- | --- |
+| `calendar_coverage_by_dam` | Expected, observed, and missing days, percentage observed, and longest missing interval within each dam's observed bounds |
 | `gap_intervals` | Inclusive start and end dates and day counts for missing intervals within each dam's observed coverage |
 | `completeness_by_dam` | Present and missing measurement counts, plus percentage present among observed rows |
 | `earliest_by_dam` | First observed date and numeric measurements per dam in the selected period; missing measurements remain `null` |
@@ -247,3 +248,24 @@ These statistics describe the recorded observations, with equal weight per
 observation. They do not estimate missing days, forecast uncertainty, or a
 capacity-weighted basin distribution. Annual and full-period statistics are
 computed from observations directly, rather than from monthly statistics.
+
+### Calendar coverage
+
+`calendar_coverage_by_dam` measures date coverage separately from measurement
+completeness. `expected_days` is the inclusive span from the first to the last
+selected observation for that dam. `observed_days` counts recorded dates even
+when their measurements are blank; `missing_days` counts absent dates in that
+span. `percent_observed` is 100 times observed days divided by expected days.
+`longest_gap_days` is the longest consecutive run of absent dates, or zero when
+there are no gaps.
+
+For observations on August 2 and August 4, expected days are 3, observed days
+are 2, missing days are 1, and the longest gap is 1 day. Percentage observed is
+approximately 66.67%. A single observed date has 100% calendar coverage, even
+if all its measurements are missing.
+
+Date and dam filters apply before these calculations. Requesting all of August
+in the example still uses August 2–4 as the coverage span; unobserved days at
+the edges of the requested period are excluded. Dams with no selected rows are
+absent from this section. Use `completeness_by_dam` to assess measurement
+availability within recorded rows.
