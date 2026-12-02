@@ -267,3 +267,13 @@ class CalendarCoverageTests(unittest.TestCase):
         self.assertEqual(result["missing_days"], 4)
         self.assertEqual(result["longest_gap_days"], 3)
         self.assertAlmostEqual(result["percent_observed"], 300 / 7)
+
+    def test_report_coverage_agrees_with_gap_sections(self):
+        result = report.build_report([
+            observation("2026-08-01"), observation("2026-08-05"),
+            observation("2026-08-07"), observation(dam="Other")])
+        for dam, coverage in result["calendar_coverage_by_dam"].items():
+            self.assertEqual(coverage["missing_days"], result["missing_days_by_dam"][dam])
+            intervals = [gap["days"] for gap in result["gap_intervals"] if gap["dam"] == dam]
+            self.assertEqual(coverage["missing_days"], sum(intervals))
+            self.assertEqual(coverage["longest_gap_days"], max(intervals, default=0))

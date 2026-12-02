@@ -222,6 +222,7 @@ def build_report(rows):
     """Build a JSON-compatible report from validated observations."""
     return {
         "gap_intervals": gap_intervals(rows),
+        "calendar_coverage_by_dam": calendar_coverage_by_dam(rows),
         "completeness_by_dam": completeness_by_dam(rows),
         "latest_by_dam": latest_by_dam(rows),
         "earliest_by_dam": earliest_by_dam(rows),
