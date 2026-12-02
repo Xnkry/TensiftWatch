@@ -277,3 +277,25 @@ class CalendarCoverageTests(unittest.TestCase):
             intervals = [gap["days"] for gap in result["gap_intervals"] if gap["dam"] == dam]
             self.assertEqual(coverage["missing_days"], sum(intervals))
             self.assertEqual(coverage["longest_gap_days"], max(intervals, default=0))
+
+    def test_cli_calendar_coverage_uses_selected_observed_bounds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            path.write_text(",".join(report.COLUMNS) +
+                            "\n2026-07-01,Dam,100,25,25\n2026-08-02,Dam,100,,\n"
+                            "2026-08-04,Dam,100,0,0\n2026-09-01,Dam,100,25,25\n"
+                            "2026-08-01,Other,100,50,50\n")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                status = report.main([str(path), "--dam", "Dam",
+                                      "--start", "2026-08-01", "--end", "2026-08-31"])
+            self.assertEqual(status, 0)
+            result = json.loads(output.getvalue())
+            coverage = result["calendar_coverage_by_dam"]
+            self.assertEqual(list(coverage), ["Dam"])
+            self.assertEqual(coverage["Dam"]["expected_days"], 3)
+            self.assertEqual(coverage["Dam"]["observed_days"], 2)
+            self.assertEqual(coverage["Dam"]["missing_days"], 1)
+            self.assertEqual(coverage["Dam"]["longest_gap_days"], 1)
+            self.assertAlmostEqual(coverage["Dam"]["percent_observed"], 200 / 3)
+            self.assertEqual(result["completeness_by_dam"]["Dam"]["reserve_mm3"]["percent_present"], 50)
