@@ -44,6 +44,9 @@ definition. Restart any running notebook kernels to use the updated packages.
 - [Eda.ipynb](notebooks/Eda.ipynb) explores reserves, average fill rates, and
   correlations.
 - [Test_LR.ipynb](notebooks/Test_LR.ipynb) fits linear trends to water reserves.
+- [Correlation, scatter plots and statistical analysis](notebooks/05.6%20%E2%80%94%20Correlation%2C%20Scatter%20Plots%20and%20Statistical%20Analysis.ipynb)
+  provides per-dam measurement summaries, paired Pearson correlations, and
+  reserve-versus-fill scatter plots using the combined processed CSV.
 
 The cleaning notebooks require source Excel workbooks in `data/raw/`, which is
 excluded from Git. Their expected filenames are listed in the notebooks. The
@@ -269,3 +272,17 @@ in the example still uses August 2–4 as the coverage span; unobserved days at
 the edges of the requested period are excluded. Dams with no selected rows are
 absent from this section. Use `completeness_by_dam` to assess measurement
 availability within recorded rows.
+
+### Running the correlation notebook
+
+Run the correlation notebook from the repository root or `notebooks/`, using
+**Restart Kernel and Run All Cells**. It reads the combined CSV without writing
+back to it. Summary counts exclude missing measurements separately for each
+column; correlations and scatter plots use complete pairs only.
+
+The correlation table reports `paired_count` for every measurement pair in each
+dam. A coefficient is `NaN` when fewer than three complete pairs are available
+or either measurement is constant. Scatter panels have independent axis ranges.
+Reserve and fill rate are mathematically related through capacity, and shared
+time trends can also produce strong correlations. The notebook provides
+exploratory descriptions, not significance tests or forecasts.
